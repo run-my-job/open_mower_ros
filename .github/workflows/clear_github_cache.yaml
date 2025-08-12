@@ -1,14 +1,14 @@
 name: Clear cache
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: null
 
 permissions:
   actions: write
 
 jobs:
   clear-cache:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     steps:
       - name: Clear cache
         uses: actions/github-script@v6

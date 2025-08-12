@@ -1,25 +1,7 @@
 name: Build
 
 # Controls when the workflow will run
-on:
-  workflow_dispatch:
-    inputs:
-      clean_build:
-        description: 'Clean build without cache'
-        default: false
-        type: boolean
-  push:
-    branches:
-      - 'main'
-      - 'releases/**'
-      - 'v2'
-    tags:
-      - 'v*'
-  pull_request:
-    branches:
-      - 'main'
-
-# Allow stopping obsolete workflows
+on: push
 concurrency:
   group: ci-buildtrain-${{ github.ref }}-1
   cancel-in-progress: true
@@ -32,10 +14,10 @@ permissions:
 
 jobs:
   build:
-    runs-on: ${{ matrix.os }}
+    runs-on: puzl-ubuntu-latest
     strategy:
       matrix:
-        os: [ ubuntu-24.04-arm, ubuntu-24.04 ]
+        os: [ubuntu-24.04-arm, ubuntu-24.04]
         include:
           - os: ubuntu-24.04-arm
             docker_build_arch: arm64
@@ -95,7 +77,9 @@ jobs:
           platforms: ${{ matrix.docker_build_arch }}
           no-cache: ${{ inputs.clean_build == true || false }}
           labels: ${{ steps.meta.outputs.labels }}
-          outputs: type=image,name=ghcr.io/${{ env.REPOSITORY_LC }},push-by-digest=true,name-canonical=true,push=${{ github.event_name != 'pull_request' }}
+          outputs: type=image,name=ghcr.io/${{ env.REPOSITORY_LC 
+            }},push-by-digest=true,name-canonical=true,push=${{ 
+            github.event_name != 'pull_request' }}
           cache-from: type=gha,scope=${{ matrix.os }}
           cache-to: type=gha,scope=${{ matrix.os }},mode=max
 
@@ -117,7 +101,7 @@ jobs:
 
   merge:
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
+    runs-on: puzl-ubuntu-24.04
     needs:
       - build
     steps:
